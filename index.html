@@ -203,6 +203,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 .stats>div{background:var(--surface);border:1.5px dashed var(--stitch);border-radius:1rem;padding:.5rem .3rem;text-align:center}
 .stats b{display:block;font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.35rem;line-height:1.2}
 .stats .sub{margin:0;font-size:.72rem}
+.qtop{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.5rem}.qtop .link{margin:0;min-height:2.4rem;flex:none}.qtop .sub{margin:0;text-align:center}
 </style>
 </head>
 <body>
@@ -231,7 +232,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
     <button class="link" id="t-reset" type="button">Reset stats</button>
   </div>
   <div class="box" id="t-q" hidden>
-    <div class="sub" id="t-prog"></div>
+    <div class="qtop"><button class="link" id="t-end" type="button">End test</button><div class="sub" id="t-prog"></div><button class="link" id="t-restart" type="button">Restart</button></div>
     <div class="kana" id="t-k"></div>
     <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Romaji answer">
     <div class="fb" id="fb" aria-live="polite"></div>
@@ -323,7 +324,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
     <button class="link" id="a-treset" type="button">Reset stats</button>
   </div>
   <div class="box" id="a-tq" hidden style="justify-content:flex-start">
-    <div class="sub" id="a-prog"></div>
+    <div class="qtop"><button class="link" id="a-end" type="button">End test</button><div class="sub" id="a-prog"></div><button class="link" id="a-restart" type="button">Restart</button></div>
     <div id="a-prompt" style="margin:.4rem 0 .8rem"></div>
     <div class="opts" id="a-opts"></div>
     <div class="fb" id="a-fb" aria-live="polite"></div>
@@ -533,12 +534,19 @@ function renderRes(){
   if(!T.retry){TH.push({d:dayNum(new Date()),r:T.score,n:T.seq.length,s:S.script,w:TM});thSave()}
   tview("res");
   $("r-score").textContent=T.score+" / "+T.seq.length;
-  $("r-pct").textContent=Math.round(T.score/T.seq.length*100)+"% correct";
+  $("r-pct").textContent=Math.round(T.score/T.seq.length*100)+"% correct"+(T.early?" · ended early":"");
   const m=$("r-miss");m.innerHTML="";
   T.missed.forEach(c=>m.append(el("span",null,c.k+" = "+c.r)));
   $("retry").hidden=!T.missed.length;
 }
 $("retry").onclick=()=>startTest(shuffle(T.missed.slice()),true);
+$("t-end").onclick=()=>{const total=T.seq.length,n=T.i+(T.checked?1:0);if(!n){resetTest();return}T.seq=T.seq.slice(0,n);T.early=n<total;renderRes()};
+let rsc=false;
+$("t-restart").onclick=()=>{
+  const b=$("t-restart");
+  if(!rsc){rsc=true;b.textContent="Tap again";setTimeout(()=>{rsc=false;b.textContent="Restart"},3000);return}
+  rsc=false;b.textContent="Restart";startTest(shuffle(T.seq.slice()),T.retry)
+};
 $("again").onclick=resetTest;
 
 /* Charts */
@@ -817,11 +825,18 @@ function aPick(b,ok){
 $("a-next2").onclick=()=>{AT.i++;AT.i<AT.seq.length?aq():aRes()};
 function aRes(){
   atv("res");$("a-rscore").textContent=AT.score+" / "+AT.seq.length;
-  $("a-rpct").textContent=Math.round(AT.score/AT.seq.length*100)+"% correct";
+  $("a-rpct").textContent=Math.round(AT.score/AT.seq.length*100)+"% correct"+(AT.early?" · ended early":"");
   const m=$("a-rmiss");m.textContent="";AT.missed.forEach(c=>m.append(el("span",null,c.w+" = "+short(c.m))));
   $("a-retry").hidden=!AT.missed.length;
 }
 $("a-retry").onclick=()=>aStart(shuffle(AT.missed.slice()));
+$("a-end").onclick=()=>{const total=AT.seq.length,n=AT.i+(AT.done?1:0);if(!n){aSetup();return}AT.seq=AT.seq.slice(0,n);AT.early=n<total;aRes()};
+let arsc=false;
+$("a-restart").onclick=()=>{
+  const b=$("a-restart");
+  if(!arsc){arsc=true;b.textContent="Tap again";setTimeout(()=>{arsc=false;b.textContent="Restart"},3000);return}
+  arsc=false;b.textContent="Restart";aStart(shuffle(AT.seq.slice()))
+};
 $("a-again").onclick=aSetup;
 
 /* Words */
