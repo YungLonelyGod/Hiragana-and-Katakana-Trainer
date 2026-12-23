@@ -38,8 +38,11 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p assets
-          cp icon-only.png icon-foreground.png assets/
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1c2f5e' --iconBackgroundColorDark '#1c2f5e'
+          cp icon-only.png icon-foreground.png icon-background.png assets/
+          npx --yes @capacitor/assets generate --android
+          # If the adaptive icon is incomplete, fall back to the plain icons so the build still works
+          RES=android/app/src/main/res
+          ls $RES/mipmap-*/ic_launcher_background.* >/dev/null 2>&1 || rm -rf $RES/mipmap-anydpi-v26
 
       - name: Sync Android project
         run: npx cap sync android
