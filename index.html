@@ -94,6 +94,13 @@ html,body{height:100%;margin:0;overflow:hidden}
 .sheet h2{margin:.2rem 0 .8rem}
 .sheet .g{margin:0 0 .8rem}
 .link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:2.4rem;margin-top:.3rem}
+.app{height:calc(var(--vh,100%) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.kana{font-size:clamp(3rem,calc(var(--vh,100vh)*.17),6.5rem)}
+.rom{font-size:clamp(2rem,calc(var(--vh,100vh)*.09),3.2rem)}
+.pic{line-height:1}
+.rear .pic{font-size:clamp(2rem,calc(var(--vh,100vh)*.1),3.4rem);margin-bottom:.4rem}
+.detail .pic{font-size:2rem;margin-left:auto}
+.detail>div:nth-child(2){flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -103,7 +110,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 <section id="v-study">
   <div class="scene"><button class="card" id="card" type="button" aria-label="Flip card">
     <div class="face front"><div class="kana" id="f-k"></div><div class="sub">Tap to flip</div></div>
-    <div class="face rear"><div class="rom" id="b-r"></div><p class="mn" id="b-m"></p><div class="sub" id="b-s"></div></div>
+    <div class="face rear"><div class="pic" id="b-p"></div><div class="rom" id="b-r"></div><p class="mn" id="b-m"></p><div class="sub" id="b-s"></div></div>
   </button></div>
   <div class="count" id="count"></div>
   <div class="row"><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="reshuffle" type="button">Shuffle</button><button class="btn primary" id="next" type="button">Next</button></div>
@@ -172,6 +179,9 @@ function mnem(c){
   if(c.set==="dakuten"){const d=c.k.normalize("NFD");return d[0]+" plus "+(d[1]==="\u3099"?"two dots (゛)":"a small circle (゜)")+". "+(MN[d[0]]||"")}
   const ch=Array.from(c.k);return ch[0]+" plus small "+ch[1]+". "+(MN[ch[0]]||"");
 }
+const EH="🍎|🐟|😮|🦜|🏌️|🪁|🔑|🐦|🛢️|🎏|🗡️|🪝|👧|🗣️|🧵|🔤|📣|🌊|🍵|🦶|🙏|🦵|🍜|🐱|🚫|😆|😏|🗻|⛰️|🎅|👩|🔢|🐮|👁️|🎣|🦬|🐡|🪀|🐰|🌾|🔁|🦌|🛣️|☸️|🎯|🔡",EK="🪓|📏|👶|🛗|🚣|🥋|🗝️|👨‍🍳|🍺|📐|⛵|😉|🎠|🐈|🪡|🌮|🙋|🏄|⛳|🗿|✝️|🟰|🥢|🥅|🔪|🏠|👠|🧨|🏔️|🎄|🀄|🤟|🐄|❌|🧹|🐃|↩️|🪜|🐀|🎋|🦘|✅|🤖|🪟|🎯|📍",EM={};
+{const a=EH.split("|"),b=EK.split("|");let n=0;ROWS.slice(0,11).forEach(r=>r.forEach(c=>{if(c){EM[c.h]=a[n];EM[c.k]=b[n];n++}}))}
+function pic(c){if(EM[c.k])return EM[c.k];if(c.set==="dakuten")return EM[c.k.normalize("NFD")[0]]||"";return EM[Array.from(c.k)[0]]||""}
 const ALT={si:"shi",ti:"chi",tu:"tsu",hu:"fu",zi:"ji",di:"ji",du:"zu",sya:"sha",syu:"shu",syo:"sho",tya:"cha",tyu:"chu",tyo:"cho",zya:"ja",zyu:"ju",zyo:"jo",dya:"ja",dyu:"ju",dyo:"jo"};
 
 const S={script:"hira",random:true,rows:new Set(range(0,11))};
@@ -201,7 +211,7 @@ function renderCard(now){
     const c=deck[pos];
     $("prev").disabled=$("next").disabled=$("reshuffle").disabled=!c;
     if(!c){$("f-k").textContent="";$("b-r").textContent="";$("b-m").textContent="";$("count").textContent="No cards selected";return}
-    $("f-k").textContent=c.k;$("b-r").textContent=c.r;$("b-m").textContent=mnem(c);$("b-s").textContent=scName(c.sc);
+    $("f-k").textContent=c.k;$("b-p").textContent=pic(c);$("b-r").textContent=c.r;$("b-m").textContent=mnem(c);$("b-s").textContent=scName(c.sc);
     $("count").textContent=(pos+1)+" / "+deck.length;
   };
   if(flipped&&!now){flipped=false;$("card").classList.remove("flipped");setTimeout(set,180)}
@@ -254,8 +264,8 @@ $("start").onclick=()=>{
 function renderQ(){
   const c=T.seq[T.i];
   $("t-prog").textContent=(T.i+1)+" / "+T.seq.length+" · "+scName(c.sc);
-  $("t-k").textContent=c.k;$("ans").value="";$("ans").disabled=false;
-  $("fb").textContent="";$("fb").className="fb";$("chk").textContent="Check";$("ans").focus();
+  $("t-k").textContent=c.k;$("ans").value="";$("ans").readOnly=false;
+  $("fb").textContent="";$("fb").className="fb";$("chk").textContent="Check";$("ans").focus({preventScroll:true});
 }
 function check(){
   const c=T.seq[T.i];
@@ -264,12 +274,13 @@ function check(){
     const ok=a===c.r||ALT[a]===c.r||(c.r==="wo"&&a==="o");
     T.checked=true;record(c.k,ok);if(ok)T.score++;else T.missed.push(c);
     $("fb").textContent=ok?"Correct":"Not quite: "+c.r;$("fb").className="fb "+(ok?"ok":"no");
-    $("ans").disabled=true;$("chk").textContent=T.i+1<T.seq.length?"Next":"See results";$("chk").focus();
+    $("ans").readOnly=true;$("chk").textContent=T.i+1<T.seq.length?"Next":"See results";
   }else{
     T.i++;T.checked=false;T.i<T.seq.length?renderQ():renderRes();
   }
 }
 $("chk").onclick=check;
+$("chk").addEventListener("pointerdown",e=>e.preventDefault());
 $("ans").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
 function renderRes(){
   tview("res");
@@ -305,7 +316,7 @@ function renderChart(){
 function showDetail(c){
   const d=$("detail");d.innerHTML="";
   const t=el("div");t.append(el("b",null,c.r),el("div","sub",mnem(c)));
-  d.append(el("div","kana",c.k),t);
+  d.append(el("div","kana",c.k),t,el("div","pic",pic(c)));
 }
 
 /* Tabs */
@@ -316,6 +327,7 @@ function show(v){
   if(v==="charts")renderChart();
 }
 [["study","Study"],["test","Test"],["charts","Charts"]].forEach(([v,t])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.onclick=()=>show(v);$("tabs").append(b)});
+if(window.visualViewport){const vv=window.visualViewport,fit=()=>{document.documentElement.style.setProperty("--vh",vv.height+"px");window.scrollTo(0,0)};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit()}
 $("gear").onclick=()=>{$("sheet").hidden=false};
 $("done").onclick=()=>{$("sheet").hidden=true};
 renderSettings();buildDeck();resetTest();show("study");
