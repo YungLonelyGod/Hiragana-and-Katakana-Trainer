@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kana Trainer</title>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#e7ecf5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b1330" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"%3E%3Crect width="1024" height="1024" rx="230" fill="%231c2f5e"/%3E%3Crect x="118" y="118" width="788" height="788" rx="150" fill="none" stroke="%23e9a82b" stroke-width="15" stroke-linecap="round" stroke-dasharray="44 36" opacity=".95"/%3E%3Cg fill="%23f6f4ee"%3E%3Cpath transform="translate%28168.9 657.7%29 scale%280.5046 -0.5046%29" d="M749 548 627 577C626 562 622 537 618 517H600C551 517 499 510 451 499L458 590C581 595 715 607 813 625L812 741C702 715 594 702 472 697L482 752C486 767 490 785 496 805L366 808C367 791 365 767 364 748L358 694H318C257 694 169 702 134 708L137 592C184 590 262 586 314 586H346C342 545 339 503 337 460C197 394 91 260 91 131C91 30 153 -14 226 -14C279 -14 332 2 381 26L394 -15L509 20C501 44 493 69 486 94C562 157 642 262 696 398C765 371 800 318 800 258C800 160 722 62 529 41L595 -64C841 -27 924 110 924 252C924 368 847 459 731 497ZM585 415C551 334 507 274 458 225C451 275 447 329 447 390V393C486 405 532 414 585 415ZM355 141C319 120 283 108 255 108C223 108 209 125 209 157C209 214 259 290 334 341C336 272 344 203 355 141Z"/%3E%3C/g%3E%3Cg fill="%23e9a82b"%3E%3Cpath transform="translate%28569.8 847.7%29 scale%280.3094 -0.3094%29" d="M955 677 876 751C857 745 802 742 774 742C721 742 297 742 235 742C193 742 151 746 113 752V613C160 617 193 620 235 620C297 620 696 620 756 620C730 571 652 483 572 434L676 351C774 421 869 547 916 625C925 640 944 664 955 677ZM547 542H402C407 510 409 483 409 452C409 288 385 182 258 94C221 67 185 50 153 39L270 -56C542 90 547 294 547 542Z"/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho+B1:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e8edf2;--surface:#fff;--ink:#16203a;--muted:#5d6a85;--line:#c9d2de;--accent:#1f6f8b;--accent-ink:#fff;--good:#2e7d5b;--bad:#b24060;--back:#16203a;--back-ink:#f2f5f9;
+/* Indigo cloth palette: aizome indigo, sashiko stitch, yamabuki gold */
+:root{--bg:#e7ecf5;--surface:#fff;--ink:#14224a;--muted:#5a6586;--line:#cdd6e6;--accent:#1c2f5e;--accent-ink:#fff;--gold:#e9a82b;--on-active:#e9a82b;--good:#2c7d55;--bad:#b4345a;--back:#1c2f5e;--back-ink:#f3f6fc;--stitch:rgba(28,47,94,.30);--grid:rgba(28,47,94,.09);--shadow:rgba(20,34,74,.42);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--surface:#1a2238;--ink:#eef2f8;--muted:#9aa7c2;--line:#2c3652;--accent:#5cb8d6;--accent-ink:#0f1524;--good:#5fc795;--bad:#ee8aa5;--back:#eef2f8;--back-ink:#16203a}}
-:root[data-theme="dark"]{--bg:#0f1524;--surface:#1a2238;--ink:#eef2f8;--muted:#9aa7c2;--line:#2c3652;--accent:#5cb8d6;--accent-ink:#0f1524;--good:#5fc795;--bad:#ee8aa5;--back:#eef2f8;--back-ink:#16203a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1330;--surface:#131f40;--ink:#eef2fb;--muted:#97a3c4;--line:#27345b;--accent:#f0b43a;--accent-ink:#0b1330;--gold:#f0b43a;--on-active:#0b1330;--good:#6fd0a0;--bad:#f08ca9;--back:#24397a;--back-ink:#f3f6fc;--stitch:rgba(238,242,251,.26);--grid:rgba(238,242,251,.07);--shadow:rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--bg:#0b1330;--surface:#131f40;--ink:#eef2fb;--muted:#97a3c4;--line:#27345b;--accent:#f0b43a;--accent-ink:#0b1330;--gold:#f0b43a;--on-active:#0b1330;--good:#6fd0a0;--bad:#f08ca9;--back:#24397a;--back-ink:#f3f6fc;--stitch:rgba(238,242,251,.26);--grid:rgba(238,242,251,.07);--shadow:rgba(0,0,0,.55)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
 main{max-width:34rem;margin:0 auto;padding:1rem 1rem 2.5rem}
 h1{font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:1.3rem;margin:0 0 .8rem}
 h2{font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:1.05rem;margin:1.2rem 0 .4rem}
@@ -68,7 +71,7 @@ td{padding:0}
 html,body{height:100%;margin:0;overflow:hidden}
 .app{height:100%;display:flex;flex-direction:column;max-width:34rem;margin:0 auto;padding:.4rem .75rem 0}
 .top{display:flex;align-items:center;gap:.6rem;min-height:2.6rem}
-.top h1{margin:0;font-size:1.1rem;flex:1;white-space:nowrap}.top .info{font-size:.78rem;text-align:right}
+.top h1{margin:0;font-size:1.1rem;flex:1;white-space:nowrap}.top .info{font-size:.78rem;text-align:right;white-space:nowrap}
 .top .info{margin:0}
 .gear{padding:.35rem .85rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;min-height:2.4rem}
 .view{flex:1;min-height:0;display:flex;flex-direction:column;padding:.4rem 0 .5rem}
@@ -118,6 +121,48 @@ input[type=search],select{width:100%;padding:.6rem .8rem;border-radius:.7rem;bor
 .dst{display:flex;gap:.6rem;width:100%;margin:.5rem 0}.dst div{flex:1;border:1.5px solid var(--line);border-radius:.9rem;padding:.55rem .4rem}.dst b{display:block;font-size:1.5rem;font-family:"Zen Maru Gothic",sans-serif}
 #d-run{flex:1;min-height:0;display:flex;flex-direction:column}
 .cfg{display:flex;gap:.6rem;width:100%;margin:.3rem 0 .8rem}.cfg label{flex:1;font-size:.82rem;color:var(--muted)}.cfg input{width:100%;margin-top:.2rem}
+
+/* ===== Theme: stitched indigo patches ===== */
+h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700}
+.top h1{font-size:1.2rem;letter-spacing:.01em}
+.gear{background:var(--surface);border-color:var(--line);box-shadow:0 6px 12px -9px var(--shadow)}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:.95rem;transition:transform .08s,box-shadow .15s}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 10px 18px -12px var(--accent)}
+.chip{background:var(--surface)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.face{border-radius:1.5rem}
+.face::before{content:"";position:absolute;inset:.6rem;border-radius:1.05rem;border:1.5px dashed var(--stitch);pointer-events:none}
+.front{border:0;box-shadow:0 18px 30px -20px var(--shadow),0 1px 0 var(--line)}
+.rear{box-shadow:0 18px 30px -20px var(--shadow)}
+.rear::before{border-color:rgba(233,168,43,.6)}
+.rear .rom,.rear .aw.sm{color:#fff}
+.rear .sub{opacity:.78}
+#card .front{background-image:linear-gradient(to bottom,transparent 13%,var(--grid) 13%,var(--grid) 87%,transparent 87%),linear-gradient(to right,transparent 11%,var(--grid) 11%,var(--grid) 89%,transparent 89%);background-size:1.5px 100%,100% 1.5px;background-position:center;background-repeat:no-repeat}
+.box{border:1.5px dashed var(--stitch);border-radius:1.5rem}
+.detail{border:1.5px dashed var(--stitch);border-radius:1.1rem}
+.cell{border-radius:.7rem;box-shadow:0 5px 10px -8px var(--shadow)}
+.cell[aria-pressed="true"]{border-color:var(--accent)}
+.opt{border-width:1.5px;box-shadow:0 5px 10px -8px var(--shadow)}
+.tabs{background:var(--surface);border-radius:1.2rem;padding:.3rem;gap:.2rem;margin:0 0 .5rem;box-shadow:0 10px 22px -16px var(--shadow)}
+.tab{border:0;border-radius:.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;padding:.3rem .2rem;min-height:3.1rem;font-size:.76rem;line-height:1.15;color:var(--muted)}
+.tab::before{content:attr(data-k);font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.2rem;font-weight:700;line-height:1.1}
+.tab[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border:0}
+.tab[aria-current="true"]::before{color:var(--on-active)}
+.dst div{border:1.5px dashed var(--stitch);border-radius:1rem;background:var(--surface)}
+.dst div::after{content:"";display:block;height:5px;margin:.45rem .4rem 0;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 10px) left/var(--p,0%) 100% no-repeat,repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+#d-again{color:var(--bad);border-color:currentColor}
+.hb{display:flex;align-items:center;gap:1rem;text-align:left;border-radius:1.4rem;padding:1.1rem 1.2rem;position:relative;box-shadow:0 18px 30px -20px var(--shadow);border:0;color:var(--ink)}
+.hb::before{content:"";position:absolute;inset:.45rem;border-radius:1.05rem;border:1.5px dashed var(--stitch);pointer-events:none}
+.hb b{flex:none;font-size:2.3rem;min-width:4.2rem;text-align:center;font-family:"Zen Maru Gothic",sans-serif}
+.hb strong{display:block;font-size:1.05rem}
+.hb span{display:block;font-size:.85rem;margin-top:.1rem}
+.hb.main{background:var(--back);color:var(--back-ink)}.hb.main::before{border-color:rgba(233,168,43,.6)}.hb.main b{color:var(--gold)}.hb.main span{color:inherit;opacity:.75}
+.hb.alt b{color:var(--accent)}
+.brand{display:flex;flex-direction:column;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.brand svg{width:5.2rem;height:5.2rem;filter:drop-shadow(0 14px 14px rgba(20,34,74,.28))}
+.brand h1{margin:0;text-align:center;font-size:1.6rem}
+.brand p{margin:0;color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -166,9 +211,9 @@ input[type=search],select{width:100%;padding:.6rem .8rem;border-radius:.7rem;bor
 </div>
 
 <div class="app" id="home" style="justify-content:center;gap:1rem">
-  <h1 style="text-align:center;font-size:1.5rem">Japanese trainer</h1>
-  <button class="hb" type="button" data-go="kana"><b>あ ア</b>Hiragana and Katakana<br><span>Flashcards, test, charts</span></button>
-  <button class="hb" type="button" data-go="anki"><b>語</b>Kaishi 1.5k<br><span>Anki deck: flashcards, test, word list</span></button>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#1c2f5e"/><rect x="118" y="118" width="788" height="788" rx="150" fill="none" stroke="#e9a82b" stroke-width="15" stroke-linecap="round" stroke-dasharray="44 36" opacity=".95"/><g fill="#f6f4ee"><path transform="translate(168.9 657.7) scale(0.5046 -0.5046)" d="M749 548 627 577C626 562 622 537 618 517H600C551 517 499 510 451 499L458 590C581 595 715 607 813 625L812 741C702 715 594 702 472 697L482 752C486 767 490 785 496 805L366 808C367 791 365 767 364 748L358 694H318C257 694 169 702 134 708L137 592C184 590 262 586 314 586H346C342 545 339 503 337 460C197 394 91 260 91 131C91 30 153 -14 226 -14C279 -14 332 2 381 26L394 -15L509 20C501 44 493 69 486 94C562 157 642 262 696 398C765 371 800 318 800 258C800 160 722 62 529 41L595 -64C841 -27 924 110 924 252C924 368 847 459 731 497ZM585 415C551 334 507 274 458 225C451 275 447 329 447 390V393C486 405 532 414 585 415ZM355 141C319 120 283 108 255 108C223 108 209 125 209 157C209 214 259 290 334 341C336 272 344 203 355 141Z"/></g><g fill="#e9a82b"><path transform="translate(569.8 847.7) scale(0.3094 -0.3094)" d="M955 677 876 751C857 745 802 742 774 742C721 742 297 742 235 742C193 742 151 746 113 752V613C160 617 193 620 235 620C297 620 696 620 756 620C730 571 652 483 572 434L676 351C774 421 869 547 916 625C925 640 944 664 955 677ZM547 542H402C407 510 409 483 409 452C409 288 385 182 258 94C221 67 185 50 153 39L270 -56C542 90 547 294 547 542Z"/></g></svg><h1>Japanese trainer</h1><p>Kana and vocabulary, a little every day.</p></div>
+  <button class="hb main" type="button" data-go="kana"><b>あア</b><div><strong>Hiragana and Katakana</strong><span>Flashcards, tests and charts</span></div></button>
+  <button class="hb alt" type="button" data-go="anki"><b>語</b><div><strong>Kaishi 1.5k</strong><span>Daily plan, flashcards, tests and word list</span></div></button>
 </div>
 
 <div class="app" id="anki" hidden>
@@ -185,6 +230,7 @@ input[type=search],select{width:100%;padding:.6rem .8rem;border-radius:.7rem;bor
   <div class="box" id="d-home">
     <div class="sub" id="d-date"></div>
     <div class="dst"><div><span class="sub">New</span><b id="d-n"></b></div><div><span class="sub">Reviews</span><b id="d-r"></b></div></div>
+    <div class="g" style="width:100%"><p style="margin:0 0 .3rem">New card order</p><div class="chips" id="d-ord" style="justify-content:center"></div></div>
     <div class="cfg">
       <label>New cards per day<input type="number" id="d-new" min="0" max="200" inputmode="numeric"></label>
       <label>Reviews per day<input type="number" id="d-rev" min="0" max="500" inputmode="numeric"></label>
@@ -433,7 +479,7 @@ function show(v){
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
   if(v==="charts")renderChart();
 }
-[["study","Study"],["test","Test"],["charts","Charts"]].forEach(([v,t])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.onclick=()=>show(v);$("tabs").append(b)});
+[["study","Study","学"],["test","Test","試"],["charts","Charts","表"]].forEach(([v,t,k])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.dataset.k=k;b.onclick=()=>show(v);$("tabs").append(b)});
 if(window.visualViewport){const vv=window.visualViewport,fit=()=>{document.documentElement.style.setProperty("--vh",vv.height+"px");window.scrollTo(0,0)};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit()}
 $("gear").onclick=()=>{$("sheet").hidden=false};
 $("done").onclick=()=>{$("sheet").hidden=true};
@@ -467,12 +513,13 @@ function parseAnki(t){
   if(!names&&rows[0]&&rows[0].some(x=>/^(word|sentence|meaning|reading|expression)/i.test(x.trim()))){names=rows[0].map(x=>x.trim());rows=rows.slice(1)}
   return {rows,names,meta,n:Math.max(0,...rows.slice(0,50).map(r=>r.length))}}
 function detectKaishi(P){return !P.names&&P.n===16&&P.rows.slice(1,25).filter(r=>/^\[sound:/.test(r[5]||"")).length>=10}
-const KAISHI={w:1,r:2,m:3,s:6,t:7};
+const KAISHI={w:1,r:2,m:3,s:6,t:7,f:13};
 function extractCards(P,m){
   const get=(r,i)=>i<0?"":r[i]||"",seen=new Set(),out=[];let dup=0;
   for(const r of P.rows){
     const c={w:clean(get(r,m.w)),r:clean(get(r,m.r)),m:clean(get(r,m.m)),s:defur(get(r,m.s)),t:clean(get(r,m.t))};
     if(!c.w||!c.m||c.w.length>25||!/[\u3040-\u30ff\u3400-\u9fff]/.test(c.w))continue;
+    const fv=parseInt(clean(get(r,m.f)),10);if(fv>0)c.f=fv;
     c.id=c.w+"|"+c.r;if(seen.has(c.id)){dup++;let k=2;while(seen.has(c.id+"|"+k))k++;c.id+="|"+k}seen.add(c.id);out.push(c)}
   out.dup=dup;return out}
 const LAD=[1,3,7,14,30,60,120,240];
@@ -490,14 +537,18 @@ function pickReview(srs,order,excl,need,today){
   out=out.concat(old.slice(0,need-out.length));
   if(out.length<need)out=out.concat(rec.slice(q,q+need-out.length));
   return out.map(x=>x.id)}
-function buildPlan(order,srs,old,cfg,today){
+function orderNew(D,srs,mode){
+  const un=D.filter(c=>!srs[c.id]),byF=a=>a.slice().sort((x,y)=>(x.f||1e9)-(y.f||1e9));
+  const r=mode==="freq"?byF(un):mode==="mixed"?byF(un.slice(0,100)).concat(un.slice(100)):un;
+  return r.map(c=>c.id)}
+function buildPlan(order,srs,old,cfg,today,newOrder){
   const same=!!old&&old.day===today,valid=new Set(order),done=same?{...old.done}:{};
   const keep=a=>(same?a||[]:[]).filter(id=>valid.has(id));
   const on=keep(old&&old.newIds),or=keep(old&&old.revIds);
   const dn=on.filter(id=>done[id]),un=on.filter(id=>!done[id]);
   const newIds=dn.concat(un.slice(0,Math.max(0,cfg.newPer-dn.length)));
   const have=new Set(newIds);
-  for(const id of order){if(newIds.length>=cfg.newPer)break;if(!srs[id]&&!have.has(id)){newIds.push(id);have.add(id)}}
+  for(const id of (newOrder||order)){if(newIds.length>=cfg.newPer)break;if(!srs[id]&&!have.has(id)){newIds.push(id);have.add(id)}}
   const dr=or.filter(id=>done[id]),ur=or.filter(id=>!done[id]);
   let revIds=dr.concat(ur.slice(0,Math.max(0,cfg.revPer-dr.length)));
   const need=cfg.revPer-revIds.length;
@@ -527,7 +578,7 @@ function aShow(v){
   if(has&&v==="words")aList();
   if(has&&v==="daily"){dEnsure();dRender()}
 }
-[["daily","Daily"],["study","Study"],["test","Test"],["words","Words"]].forEach(([v,t])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.onclick=()=>aShow(v);$("a-tabs").append(b)});
+[["daily","Daily","今"],["study","Study","学"],["test","Test","試"],["words","Words","語"]].forEach(([v,t,k])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.dataset.k=k;b.onclick=()=>aShow(v);$("a-tabs").append(b)});
 
 /* Study */
 function abuild(){ad=apool();if(AS.random)shuffle(ad);ap=0;arender(true)}
@@ -540,6 +591,7 @@ function arender(now){
     B.append(el("div","aw sm",c.w),el("div","sub",c.r),el("div","amean",c.m));
     if(c.s)B.append(el("p","mn",c.s));
     if(c.t)B.append(el("div","sub",c.t));
+    if(c.f)B.append(el("div","sub","Frequency rank #"+c.f));
     $("a-count").textContent=(ap+1)+" / "+ad.length;
   };
   $("a-card").classList.remove("flipped");
@@ -630,22 +682,25 @@ $("a-from").onchange=$("a-to").onchange=()=>{
 $("a-reload").onclick=()=>{$("a-sheet").hidden=true;$("a-file").click()};
 
 /* Daily plan */
-let SR={},PL=null,CFG={newPer:10,revPer:30},DQ=[],dfl=false;const lapsed=new Set();
+let SR={},PL=null,CFG={newPer:10,revPer:30,ord:"mixed"},DQ=[],dfl=false;const lapsed=new Set();
 try{SR=JSON.parse(localStorage.getItem("kaishi-srs")||"{}")}catch(e){}
 try{PL=JSON.parse(localStorage.getItem("kaishi-plan")||"null")}catch(e){}
 try{CFG=Object.assign(CFG,JSON.parse(localStorage.getItem("kaishi-cfg")||"{}"))}catch(e){}
 const dToday=()=>dayNum(new Date());
-function dEnsure(){PL=buildPlan(D.map(c=>c.id),SR,PL,CFG,dToday());lsSet("kaishi-plan",PL)}
+function dEnsure(){PL=buildPlan(D.map(c=>c.id),SR,PL,CFG,dToday(),orderNew(D,SR,CFG.ord));lsSet("kaishi-plan",PL)}
 function dCounts(){const f=a=>[a.filter(id=>PL.done[id]).length,a.length];return {n:f(PL.newIds),r:f(PL.revIds)}}
 function dRender(){
   $("d-run").hidden=true;$("d-home").hidden=false;
   const c=dCounts(),left=(c.n[1]-c.n[0])+(c.r[1]-c.r[0]),learned=Object.keys(SR).filter(id=>DBY[id]).length;
   $("d-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+" · "+learned+" of "+D.length+" learned";
   $("d-n").textContent=c.n[0]+" / "+c.n[1];$("d-r").textContent=c.r[0]+" / "+c.r[1];
+  $("d-n").parentElement.style.setProperty("--p",(c.n[1]?c.n[0]/c.n[1]*100:0)+"%");$("d-r").parentElement.style.setProperty("--p",(c.r[1]?c.r[0]/c.r[1]*100:0)+"%");
   $("d-new").value=CFG.newPer;$("d-rev").value=CFG.revPer;
+  const od=$("d-ord");od.textContent="";
+  [["deck","Deck order"],["mixed","Mixed"],["freq","Most common"]].forEach(([v,t])=>od.append(chip(t,CFG.ord===v,()=>{if(CFG.ord===v)return;CFG.ord=v;lsSet("kaishi-cfg",CFG);PL.newIds=PL.newIds.filter(id=>PL.done[id]);dEnsure();dRender()},true)));
   const b=$("d-start");b.disabled=left===0;
   b.textContent=left===0?(c.n[1]+c.r[1]===0?"Nothing planned":"Done for today"):(c.n[0]+c.r[0]>0?"Continue ("+left+" left)":"Start ("+left+" cards)");
-  $("d-note").textContent=left===0&&c.n[1]+c.r[1]>0?"All finished. Come back tomorrow for the next set.":c.n[1]+c.r[1]===0?"Raise a limit above 0 to get cards.":"Reviews mix recently learned words with older ones, most overdue first.";
+  $("d-note").textContent=left===0&&c.n[1]+c.r[1]>0?"All finished. Come back tomorrow for the next set.":c.n[1]+c.r[1]===0?"Raise a limit above 0 to get cards.":(CFG.ord!=="deck"&&!D.some(c=>c.f)?"This deck has no frequency data, so it uses deck order. Re-import a Kaishi export to enable it.":{deck:"New words follow the deck's own order.",mixed:"New words: the most common of the next 100 in deck order.",freq:"New words: strictly most common first."}[CFG.ord]+" Reviews mix recent and older words, most overdue first.");
 }
 function dSet(k,el_){const v=Math.max(0,Math.min(+el_.max,parseInt(el_.value)||0));CFG[k]=v;lsSet("kaishi-cfg",CFG);dEnsure();dRender()}
 $("d-new").onchange=()=>dSet("newPer",$("d-new"));
@@ -663,7 +718,7 @@ function dCard(){
   F.append(AS.jp?el("div","aw",c.w):el("div","amean big",c.m));
   $("d-tag").textContent=(isNew?"New":"Review")+" · tap to flip";
   B.append(el("div","aw sm",c.w),el("div","sub",c.r),el("div","amean",c.m));
-  if(c.s)B.append(el("p","mn",c.s));if(c.t)B.append(el("div","sub",c.t));
+  if(c.s)B.append(el("p","mn",c.s));if(c.t)B.append(el("div","sub",c.t));if(c.f)B.append(el("div","sub","Frequency rank #"+c.f));
   $("d-top").textContent=DQ.length+" left";
   const lab=r=>{const d=LAD[nextStep(SR[c.id],r,lapsed.has(c.id))];return (r==="good"?"Good":"Easy")+" · "+d+"d"};
   $("d-again").textContent="Again";$("d-good").textContent=lab("good");$("d-easy").textContent=lab("easy");
@@ -689,8 +744,8 @@ $("d-again").onclick=()=>dRate("again");$("d-good").onclick=()=>dRate("good");$(
 function finishImport(nd){
   if(nd.length<4)return false;
   D=nd;idx();AS.from=1;AS.to=0;const ok=lsSet("kaishi-deck",D);
-  PL=null;$("a-map").hidden=true;AV="daily";aApply();
-  $("a-info").textContent=ok?nd.length+" cards imported":"Imported, not saved";return true}
+  $("a-map").hidden=true;AV="daily";aApply();
+  $("a-info").textContent=ok?nd.length+" cards":"Not saved";return true}
 $("a-file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;const t=await f.text();e.target.value="";
   const P=parseAnki(t);

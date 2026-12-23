@@ -34,6 +34,13 @@ jobs:
       - name: Add Android project
         run: npx cap add android
 
+      - name: Generate app icons
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp icon-only.png icon-foreground.png assets/
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#1c2f5e' --iconBackgroundColorDark '#1c2f5e'
+
       - name: Sync Android project
         run: npx cap sync android
 
