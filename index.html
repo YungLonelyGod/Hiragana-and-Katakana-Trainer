@@ -211,6 +211,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 <header class="top"><button class="gear" id="k-home" type="button" aria-label="Home">‹</button><h1>Kana</h1><span class="pill" data-skp="kana"></span><button class="gear" id="gear" type="button">Settings</button></header>
 <div class="view">
 <section id="v-study">
+  <div class="chips" id="s-mode" style="justify-content:center;margin-bottom:.5rem"></div>
   <div class="scene"><button class="card" id="card" type="button" aria-label="Flip card">
     <div class="face front"><div class="kana" id="f-k"></div><div class="sub">Tap to flip</div></div>
     <div class="face rear"><div class="pic" id="b-p"></div><div class="rom" id="b-r"></div><p class="mn" id="b-m"></p><div class="sub" id="b-s"></div></div>
@@ -416,12 +417,18 @@ function changed(){renderSettings();buildDeck();resetTest()}
 
 /* Study */
 let deck=[],pos=0,flipped=false;
-function buildDeck(){deck=pool();if(S.random)shuffle(deck);pos=0;renderCard(true)}
+let SW=false;
+const studyPool=()=>SW?weakCards():pool();
+function renderStudyMode(){
+  const m=$("s-mode");m.innerHTML="";const w=weakCards().length;
+  [[false,"All characters"],[true,"Problem ones ("+w+")"]].forEach(([v,t])=>m.append(chip(t,SW===v,()=>{SW=v;buildDeck()},true)));
+}
+function buildDeck(){deck=studyPool();if(S.random)shuffle(deck);pos=0;renderStudyMode();renderCard(true)}
 function renderCard(now){
   const set=()=>{
     const c=deck[pos];
     $("prev").disabled=$("next").disabled=$("reshuffle").disabled=!c;
-    if(!c){$("f-k").textContent="";$("b-r").textContent="";$("b-m").textContent="";$("count").textContent="No cards selected";return}
+    if(!c){$("f-k").textContent="";$("b-p").textContent="";$("b-r").textContent="";$("b-m").textContent="";$("b-s").textContent="";$("count").textContent=SW?"No problem characters yet. Take a test first.":"No cards selected";return}
     $("f-k").textContent=c.k;$("b-p").textContent=pic(c);$("b-r").textContent=c.r;$("b-m").textContent=mnem(c);$("b-s").textContent=scName(c.sc);
     $("count").textContent=(pos+1)+" / "+deck.length;
   };
@@ -429,7 +436,7 @@ function renderCard(now){
   else{flipped=false;$("card").classList.remove("flipped");set()}
 }
 $("card").onclick=()=>{if(!deck.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);if(flipped)kHit()};
-$("next").onclick=()=>{if(pos+1>=deck.length){deck=pool();if(S.random)shuffle(deck);pos=0}else pos++;renderCard()};
+$("next").onclick=()=>{if(pos+1>=deck.length){deck=studyPool();if(S.random)shuffle(deck);pos=0}else pos++;renderCard()};
 $("prev").onclick=()=>{pos=(pos-1+deck.length)%deck.length;renderCard()};
 $("reshuffle").onclick=()=>{shuffle(deck);pos=0;renderCard()};
 
@@ -627,6 +634,7 @@ function show(v){
   ["study","test","charts","prog"].forEach(x=>$("v-"+x).hidden=x!==v);
   $("gear").hidden=v==="charts"||v==="prog";
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  if(v==="study"){if(SW)buildDeck();else renderStudyMode()}
   if(v==="charts")renderChart();
   if(v==="prog")renderProg();
 }
