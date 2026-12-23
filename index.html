@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kana Trainer</title>
+<title>Tsuzuki</title>
 <meta name="theme-color" content="#e7ecf5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b1330" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"%3E%3Crect width="1024" height="1024" rx="230" fill="%231c2f5e"/%3E%3Crect x="118" y="118" width="788" height="788" rx="150" fill="none" stroke="%23e9a82b" stroke-width="15" stroke-linecap="round" stroke-dasharray="44 36" opacity=".95"/%3E%3Cg fill="%23f6f4ee"%3E%3Cpath transform="translate%28168.9 657.7%29 scale%280.5046 -0.5046%29" d="M749 548 627 577C626 562 622 537 618 517H600C551 517 499 510 451 499L458 590C581 595 715 607 813 625L812 741C702 715 594 702 472 697L482 752C486 767 490 785 496 805L366 808C367 791 365 767 364 748L358 694H318C257 694 169 702 134 708L137 592C184 590 262 586 314 586H346C342 545 339 503 337 460C197 394 91 260 91 131C91 30 153 -14 226 -14C279 -14 332 2 381 26L394 -15L509 20C501 44 493 69 486 94C562 157 642 262 696 398C765 371 800 318 800 258C800 160 722 62 529 41L595 -64C841 -27 924 110 924 252C924 368 847 459 731 497ZM585 415C551 334 507 274 458 225C451 275 447 329 447 390V393C486 405 532 414 585 415ZM355 141C319 120 283 108 255 108C223 108 209 125 209 157C209 214 259 290 334 341C336 272 344 203 355 141Z"/%3E%3C/g%3E%3Cg fill="%23e9a82b"%3E%3Cpath transform="translate%28569.8 847.7%29 scale%280.3094 -0.3094%29" d="M955 677 876 751C857 745 802 742 774 742C721 742 297 742 235 742C193 742 151 746 113 752V613C160 617 193 620 235 620C297 620 696 620 756 620C730 571 652 483 572 434L676 351C774 421 869 547 916 625C925 640 944 664 955 677ZM547 542H402C407 510 409 483 409 452C409 288 385 182 258 94C221 67 185 50 153 39L270 -56C542 90 547 294 547 542Z"/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho+B1:wght@600;700&display=swap" rel="stylesheet">
@@ -163,11 +163,25 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 .brand svg{width:5.2rem;height:5.2rem;filter:drop-shadow(0 14px 14px rgba(20,34,74,.28))}
 .brand h1{margin:0;text-align:center;font-size:1.6rem}
 .brand p{margin:0;color:var(--muted);font-size:.9rem}
+.top h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;padding:.3rem .65rem;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-weight:700;font-size:.9rem;white-space:nowrap;color:var(--muted)}
+.pill.on{border-color:var(--gold);color:var(--ink)}.pill.idle{border-style:dashed}
+.sk{display:flex;align-items:center;gap:.7rem;margin-top:.55rem;text-align:left}
+.sk.panel{justify-content:center;margin:0 0 .7rem}
+.stitches{display:flex;gap:3px;flex:none}
+.stitches i{display:block;width:11px;height:6px;border-radius:3px;background:var(--sk-off,var(--line))}
+.stitches i.on{background:var(--gold)}
+.stitches i.td{outline:1.5px solid var(--gold);outline-offset:1.5px}
+.sktxt .l{font-weight:700;font-size:.85rem;line-height:1.2}.sktxt .s{font-size:.75rem;opacity:.78;line-height:1.25}
+.hb.main{--sk-off:rgba(255,255,255,.3)}
+.sktxt .s{font-weight:500}
+.brand p{text-align:center;max-width:19rem}
+#a-info{display:none}
 </style>
 </head>
 <body>
 <div class="app" id="kana" hidden>
-<header class="top"><button class="gear" id="k-home" type="button" aria-label="Home">‹</button><h1>Kana trainer</h1><span class="info" id="info"></span><button class="gear" id="gear" type="button">Settings</button></header>
+<header class="top"><button class="gear" id="k-home" type="button" aria-label="Home">‹</button><h1>Kana</h1><span class="pill" data-skp="kana"></span><button class="gear" id="gear" type="button">Settings</button></header>
 <div class="view">
 <section id="v-study">
   <div class="scene"><button class="card" id="card" type="button" aria-label="Flip card">
@@ -180,6 +194,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 
 <section id="v-test" hidden>
   <div class="box" id="t-setup">
+    <div class="sk panel" data-sk="kana"></div>
     <div class="chips" id="t-mode" style="justify-content:center;margin-bottom:.8rem"></div>
     <label for="n">How many characters?</label>
     <input type="number" id="n" min="1" max="200" value="10" inputmode="numeric">
@@ -211,13 +226,13 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 </div>
 
 <div class="app" id="home" style="justify-content:center;gap:1rem">
-  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#1c2f5e"/><rect x="118" y="118" width="788" height="788" rx="150" fill="none" stroke="#e9a82b" stroke-width="15" stroke-linecap="round" stroke-dasharray="44 36" opacity=".95"/><g fill="#f6f4ee"><path transform="translate(168.9 657.7) scale(0.5046 -0.5046)" d="M749 548 627 577C626 562 622 537 618 517H600C551 517 499 510 451 499L458 590C581 595 715 607 813 625L812 741C702 715 594 702 472 697L482 752C486 767 490 785 496 805L366 808C367 791 365 767 364 748L358 694H318C257 694 169 702 134 708L137 592C184 590 262 586 314 586H346C342 545 339 503 337 460C197 394 91 260 91 131C91 30 153 -14 226 -14C279 -14 332 2 381 26L394 -15L509 20C501 44 493 69 486 94C562 157 642 262 696 398C765 371 800 318 800 258C800 160 722 62 529 41L595 -64C841 -27 924 110 924 252C924 368 847 459 731 497ZM585 415C551 334 507 274 458 225C451 275 447 329 447 390V393C486 405 532 414 585 415ZM355 141C319 120 283 108 255 108C223 108 209 125 209 157C209 214 259 290 334 341C336 272 344 203 355 141Z"/></g><g fill="#e9a82b"><path transform="translate(569.8 847.7) scale(0.3094 -0.3094)" d="M955 677 876 751C857 745 802 742 774 742C721 742 297 742 235 742C193 742 151 746 113 752V613C160 617 193 620 235 620C297 620 696 620 756 620C730 571 652 483 572 434L676 351C774 421 869 547 916 625C925 640 944 664 955 677ZM547 542H402C407 510 409 483 409 452C409 288 385 182 258 94C221 67 185 50 153 39L270 -56C542 90 547 294 547 542Z"/></g></svg><h1>Japanese trainer</h1><p>Kana and vocabulary, a little every day.</p></div>
-  <button class="hb main" type="button" data-go="kana"><b>あア</b><div><strong>Hiragana and Katakana</strong><span>Flashcards, tests and charts</span></div></button>
-  <button class="hb alt" type="button" data-go="anki"><b>語</b><div><strong>Kaishi 1.5k</strong><span>Daily plan, flashcards, tests and word list</span></div></button>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#1c2f5e"/><rect x="118" y="118" width="788" height="788" rx="150" fill="none" stroke="#e9a82b" stroke-width="15" stroke-linecap="round" stroke-dasharray="44 36" opacity=".95"/><g fill="#f6f4ee"><path transform="translate(168.9 657.7) scale(0.5046 -0.5046)" d="M749 548 627 577C626 562 622 537 618 517H600C551 517 499 510 451 499L458 590C581 595 715 607 813 625L812 741C702 715 594 702 472 697L482 752C486 767 490 785 496 805L366 808C367 791 365 767 364 748L358 694H318C257 694 169 702 134 708L137 592C184 590 262 586 314 586H346C342 545 339 503 337 460C197 394 91 260 91 131C91 30 153 -14 226 -14C279 -14 332 2 381 26L394 -15L509 20C501 44 493 69 486 94C562 157 642 262 696 398C765 371 800 318 800 258C800 160 722 62 529 41L595 -64C841 -27 924 110 924 252C924 368 847 459 731 497ZM585 415C551 334 507 274 458 225C451 275 447 329 447 390V393C486 405 532 414 585 415ZM355 141C319 120 283 108 255 108C223 108 209 125 209 157C209 214 259 290 334 341C336 272 344 203 355 141Z"/></g><g fill="#e9a82b"><path transform="translate(569.8 847.7) scale(0.3094 -0.3094)" d="M955 677 876 751C857 745 802 742 774 742C721 742 297 742 235 742C193 742 151 746 113 752V613C160 617 193 620 235 620C297 620 696 620 756 620C730 571 652 483 572 434L676 351C774 421 869 547 916 625C925 640 944 664 955 677ZM547 542H402C407 510 409 483 409 452C409 288 385 182 258 94C221 67 185 50 153 39L270 -56C542 90 547 294 547 542Z"/></g></svg><h1>Tsuzuki</h1><p>続き: keep the thread going. A little Japanese every day.</p></div>
+  <button class="hb main" type="button" data-go="kana"><b>あア</b><div><strong>Hiragana and Katakana</strong><span>Flashcards, tests and charts</span><div class="sk" data-sk="kana"></div></div></button>
+  <button class="hb alt" type="button" data-go="anki"><b>語</b><div><strong>Kaishi 1.5k</strong><span>Daily plan, flashcards, tests and word list</span><div class="sk" data-sk="kaishi"></div></div></button>
 </div>
 
 <div class="app" id="anki" hidden>
-<header class="top"><button class="gear" id="a-home" type="button" aria-label="Home">‹</button><h1>Kaishi 1.5k</h1><span class="info" id="a-info"></span><button class="gear" id="a-gear" type="button">Settings</button></header>
+<header class="top"><button class="gear" id="a-home" type="button" aria-label="Home">‹</button><h1>Kaishi 1.5k</h1><span class="info" id="a-info"></span><span class="pill" data-skp="kaishi"></span><button class="gear" id="a-gear" type="button">Settings</button></header>
 <div class="view">
 <section id="a-load" hidden>
   <div class="box">
@@ -228,6 +243,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 </section>
 <section id="a-daily">
   <div class="box" id="d-home">
+    <div class="sk panel" data-sk="kaishi"></div>
     <div class="sub" id="d-date"></div>
     <div class="dst"><div><span class="sub">New</span><b id="d-n"></b></div><div><span class="sub">Reviews</span><b id="d-r"></b></div></div>
     <div class="g" style="width:100%"><p style="margin:0 0 .3rem">New card order</p><div class="chips" id="d-ord" style="justify-content:center"></div></div>
@@ -302,7 +318,7 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
 </div></div>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-in">
-  <h2>Settings</h2>
+  <h2>Settings <span class="sub" id="k-cnt" style="font-weight:500"></span></h2>
   <div class="g"><p>Alphabet</p><div class="chips" id="s-alpha"></div></div>
   <div class="g"><p>Order</p><div class="chips" id="s-order"></div></div>
   <div class="g"><p>Characters</p><div class="chips" id="s-sets"></div></div>
@@ -352,7 +368,7 @@ function renderSettings(){
   const r=$("s-rows");r.innerHTML="";
   ROWS.forEach((row,i)=>{const f=row.find(Boolean);r.append(chip(f.h+" "+f.r,S.rows.has(i),()=>{S.rows.has(i)?S.rows.delete(i):S.rows.add(i);changed()},true))});
   const n=pool().length;
-  $("info").textContent=n?n+" cards":"No cards";
+  $("k-cnt").textContent=n?n+" cards in play":"No cards";
 }
 function changed(){renderSettings();buildDeck();resetTest()}
 
@@ -370,7 +386,7 @@ function renderCard(now){
   if(flipped&&!now){flipped=false;$("card").classList.remove("flipped");setTimeout(set,180)}
   else{flipped=false;$("card").classList.remove("flipped");set()}
 }
-$("card").onclick=()=>{if(!deck.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped)};
+$("card").onclick=()=>{if(!deck.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);if(flipped)kHit()};
 $("next").onclick=()=>{if(pos+1>=deck.length){deck=pool();if(S.random)shuffle(deck);pos=0}else pos++;renderCard()};
 $("prev").onclick=()=>{pos=(pos-1+deck.length)%deck.length;renderCard()};
 $("reshuffle").onclick=()=>{shuffle(deck);pos=0;renderCard()};
@@ -425,7 +441,7 @@ function check(){
   if(!T.checked){
     const a=$("ans").value.trim().toLowerCase();
     const ok=a===c.r||ALT[a]===c.r||(c.r==="wo"&&a==="o");
-    T.checked=true;record(c.k,ok);if(ok)T.score++;else T.missed.push(c);
+    T.checked=true;record(c.k,ok);kHit();if(ok)T.score++;else T.missed.push(c);
     $("fb").textContent=ok?"Correct":"Not quite: "+c.r;$("fb").className="fb "+(ok?"ok":"no");
     $("ans").readOnly=true;$("chk").textContent=T.i+1<T.seq.length?"Next":"See results";
   }else{
@@ -554,7 +570,34 @@ function buildPlan(order,srs,old,cfg,today,newOrder){
   const need=cfg.revPer-revIds.length;
   if(need>0)revIds=revIds.concat(pickReview(srs,order,new Set([...revIds,...newIds]),need,today));
   return {day:today,newIds,revIds,done}}
+function streakInfo(days,today){
+  const set=new Set(days);let cur=0,d=set.has(today)?today:today-1;
+  while(set.has(d)){cur++;d--}
+  let best=0,run=0,prev=null;
+  for(const x of [...set].sort((a,b)=>a-b)){run=prev!==null&&x===prev+1?run+1:1;if(run>best)best=run;prev=x}
+  return {cur,best,today:set.has(today)}}
 /*ENDPURE*/
+
+/* ===== Streaks ===== */
+const GOAL=20;
+let SK={kana:{days:[],day:0,n:0},kaishi:{days:[]}};
+try{const v=JSON.parse(localStorage.getItem("streaks")||"null");if(v){SK.kana=Object.assign(SK.kana,v.kana);SK.kaishi=Object.assign(SK.kaishi,v.kaishi)}}catch(e){}
+const skSave=()=>{try{localStorage.setItem("streaks",JSON.stringify(SK))}catch(e){}};
+function markDay(h){const t=dayNum(new Date()),a=SK[h].days;if(!a.includes(t)){a.push(t);if(a.length>400)a.splice(0,a.length-400);skSave()}}
+function kHit(){const t=dayNum(new Date()),k=SK.kana;if(k.day!==t){k.day=t;k.n=0}k.n++;if(k.n>=GOAL)markDay("kana");skSave();renderStreaks()}
+function renderStreaks(){
+  const t=dayNum(new Date());
+  for(const h of ["kana","kaishi"]){
+    const info=streakInfo(SK[h].days,t),set=new Set(SK[h].days);
+    document.querySelectorAll('[data-skp="'+h+'"]').forEach(p=>{p.textContent="🔥 "+info.cur;p.title=info.cur+" day streak";p.classList.toggle("on",info.cur>0);p.classList.toggle("idle",info.cur>0&&!info.today)});
+    document.querySelectorAll('[data-sk="'+h+'"]').forEach(c=>{
+      c.textContent="";const row=el("div","stitches");
+      for(let i=6;i>=0;i--){const x=el("i",set.has(t-i)?"on":"");if(i===0)x.classList.add("td");row.append(x)}
+      const k=SK.kana,n=k.day===t?k.n:0;
+      const sub=(h==="kana"?(info.today?"Today's goal done":n+" of "+GOAL+" cards today"):(info.today?"Today's plan done":"Finish today's plan to extend it"))+(info.best>info.cur?" · best "+info.best:"");
+      const tx=el("div","sktxt");tx.append(el("div","l",info.cur>0?info.cur+" day streak":"No streak yet"),el("div","s",sub));
+      c.append(row,tx)})}
+}
 
 /* ===== Home + Kaishi ===== */
 function go(s){["home","kana","anki"].forEach(x=>$(x).hidden=x!==s);if(s==="anki")aShow(AV)}
@@ -698,6 +741,8 @@ function dRender(){
   $("d-new").value=CFG.newPer;$("d-rev").value=CFG.revPer;
   const od=$("d-ord");od.textContent="";
   [["deck","Deck order"],["mixed","Mixed"],["freq","Most common"]].forEach(([v,t])=>od.append(chip(t,CFG.ord===v,()=>{if(CFG.ord===v)return;CFG.ord=v;lsSet("kaishi-cfg",CFG);PL.newIds=PL.newIds.filter(id=>PL.done[id]);dEnsure();dRender()},true)));
+  if(left===0&&c.n[1]+c.r[1]>0)markDay("kaishi");
+  renderStreaks();
   const b=$("d-start");b.disabled=left===0;
   b.textContent=left===0?(c.n[1]+c.r[1]===0?"Nothing planned":"Done for today"):(c.n[0]+c.r[0]>0?"Continue ("+left+" left)":"Start ("+left+" cards)");
   $("d-note").textContent=left===0&&c.n[1]+c.r[1]>0?"All finished. Come back tomorrow for the next set.":c.n[1]+c.r[1]===0?"Raise a limit above 0 to get cards.":(CFG.ord!=="deck"&&!D.some(c=>c.f)?"This deck has no frequency data, so it uses deck order. Re-import a Kaishi export to enable it.":{deck:"New words follow the deck's own order.",mixed:"New words: the most common of the next 100 in deck order.",freq:"New words: strictly most common first."}[CFG.ord]+" Reviews mix recent and older words, most overdue first.");
@@ -774,7 +819,7 @@ $("a-mgo").onclick=()=>{
   if(!finishImport(nd))$("a-mmsg").textContent="Found "+nd.length+" usable cards. Check the Word and Meaning columns.";
 };
 
-abuild();aSetup();go("home");
+abuild();aSetup();renderStreaks();go("home");
 
 </script>
 </body>
