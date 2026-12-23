@@ -224,7 +224,8 @@ h1,.score,.dst b,.ht{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu
     <div class="sk panel" data-sk="kana"></div>
     <div class="chips" id="t-mode" style="justify-content:center;margin-bottom:.8rem"></div>
     <label for="n">How many characters?</label>
-    <input type="number" id="n" min="1" max="200" value="10" inputmode="numeric">
+    <input type="number" id="n" min="1" max="300" value="10" inputmode="numeric">
+    <div class="chips" id="t-count" style="justify-content:center;margin-top:.5rem"></div>
     <p class="sub" id="t-note"></p>
     <button class="btn primary" id="start" type="button" style="width:100%;flex:none">Start test</button>
     <button class="link" id="t-reset" type="button">Reset stats</button>
@@ -452,7 +453,16 @@ function renderSetup(){
     note=ok?w.length+" weak spots in "+(S.script==="both"?"both alphabets":scName(S.script))+" (all rows). Worst: "+w.slice(0,8).map(c=>c.k).join(" "):"No weak spots yet for this alphabet. Take a few random tests first.";
   }else{ok=pool().length>0;note="Drawn at random from your settings. Type the romaji for each one."}
   $("t-note").textContent=note;$("start").disabled=!ok;$("t-reset").hidden=!Object.keys(ST).length;
+  renderCount();
 }
+const poolSize=()=>TM==="weak"?weakCards().length:pool().length;
+function setCount(v){$("n").value=v;renderCount()}
+function renderCount(){
+  const c=$("t-count");c.textContent="";const tot=poolSize(),cur=parseInt($("n").value)||0;
+  [10,25].forEach(v=>c.append(chip(String(v),cur===v,()=>setCount(v),true)));
+  if(tot>0)c.append(chip("All ("+tot+")",cur===tot,()=>setCount(tot),true));
+}
+$("n").addEventListener("input",renderCount);
 $("t-reset").onclick=()=>{
   const b=$("t-reset");
   if(!rc){rc=true;b.textContent="Tap again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset stats"},3000);return}
@@ -489,11 +499,11 @@ function renderProb(){
   if(!list.length)L.append(el("p","sub","No mistakes recorded yet. Characters you get wrong in tests collect here."));
   $("p-drill").disabled=!list.length;$("p-drill").textContent=list.length?"Test me on these ("+list.length+")":"Test me on these";
 }
-$("p-drill").onclick=()=>{const n=probList().length;S.script=PA;TM="weak";TS="new";changed();$("n").value=Math.min(30,Math.max(1,n))};
+$("p-drill").onclick=()=>{const n=probList().length;S.script=PA;TM="weak";TS="new";changed();setCount(Math.min(30,Math.max(1,n)))};
 function resetTest(){tview("setup");renderSetup()}
 function startTest(seq,retry){T={seq,i:0,score:0,missed:[],checked:false,retry:!!retry};tview("q");renderQ()}
 $("start").onclick=()=>{
-  const n=Math.max(1,Math.min(200,parseInt($("n").value)||10));
+  const n=Math.max(1,Math.min(300,parseInt($("n").value)||10));
   const p=TM==="weak"?weakCards().slice(0,n):pool();if(!p.length)return;
   let seq=[];while(seq.length<n)seq.push(...shuffle(p.slice()));
   startTest(seq.slice(0,n));
