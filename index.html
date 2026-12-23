@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kana Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf2;--surface:#fff;--ink:#16203a;--muted:#5d6a85;--line:#c9d2de;--accent:#1f6f8b;--accent-ink:#fff;--good:#2e7d5b;--bad:#b24060;--back:#16203a;--back-ink:#f2f5f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--surface:#1a2238;--ink:#eef2f8;--muted:#9aa7c2;--line:#2c3652;--accent:#5cb8d6;--accent-ink:#0f1524;--good:#5fc795;--bad:#ee8aa5;--back:#eef2f8;--back-ink:#16203a}}
+:root[data-theme="dark"]{--bg:#0f1524;--surface:#1a2238;--ink:#eef2f8;--muted:#9aa7c2;--line:#2c3652;--accent:#5cb8d6;--accent-ink:#0f1524;--good:#5fc795;--bad:#ee8aa5;--back:#eef2f8;--back-ink:#16203a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:34rem;margin:0 auto;padding:1rem 1rem 2.5rem}
+h1{font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:1.3rem;margin:0 0 .8rem}
+h2{font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:1.05rem;margin:1.2rem 0 .4rem}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:.4rem;margin-bottom:.9rem}
+.tab{flex:1;padding:.6rem;border-radius:.7rem;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:700;min-height:2.75rem}
+.tab[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.set{background:var(--surface);border:1.5px solid var(--line);border-radius:.9rem;padding:.2rem .9rem;margin-bottom:1rem}
+details summary{cursor:pointer;font-weight:700;padding:.6rem 0}
+.g{margin:.1rem 0 .8rem}.g p{margin:0 0 .3rem;font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{padding:.35rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;min-height:2.4rem}
+.chip.sm{padding:.2rem .6rem;font-size:.85rem;min-height:2rem}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.info{font-size:.85rem;color:var(--muted);margin:0 0 .6rem}
+.scene{perspective:1200px}
+.card{position:relative;display:block;width:100%;height:17rem;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .35s}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:var(--surface);border:1.5px solid var(--line)}
+.rear{background:var(--back);color:var(--back-ink);transform:rotateY(180deg)}
+.kana{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:700;font-size:6.5rem;line-height:1.1}
+.rom{font-size:3.2rem;font-weight:700;line-height:1.1}
+.mn{margin:.6rem 0 0;font-size:1rem;max-width:22rem}
+.sub{font-size:.82rem;color:var(--muted);margin-top:.5rem}.rear .sub{color:inherit;opacity:.7}
+.row{display:flex;gap:.6rem;margin-top:.9rem}
+.btn{flex:1;padding:.75rem;border-radius:.8rem;border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer;min-height:3rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.count{text-align:center;font-size:.9rem;color:var(--muted);margin-top:.5rem}
+.box{background:var(--surface);border:1.5px solid var(--line);border-radius:1.1rem;padding:1.4rem 1rem;text-align:center}
+.box label{display:block;margin-bottom:.4rem}
+input[type=number],input[type=text]{width:7rem;padding:.6rem;border-radius:.7rem;border:1.5px solid var(--line);background:var(--bg);text-align:center;font-size:1.1rem}
+input#ans{width:100%;max-width:14rem;font-size:1.4rem;margin-top:.7rem}
+.fb{min-height:1.6rem;font-weight:700;margin-top:.5rem}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.miss{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.8rem 0}
+.miss span{border:1.5px solid var(--line);border-radius:.6rem;padding:.2rem .6rem}
+.score{font-family:"Zen Maru Gothic",sans-serif;font-size:3rem;font-weight:700;line-height:1.1}
+table{border-collapse:separate;border-spacing:.3rem;width:100%;table-layout:fixed}
+th{font-size:.78rem;font-weight:500;color:var(--muted)}
+td{padding:0}
+.cell{width:100%;padding:.45rem 0;border-radius:.6rem;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.cell b{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:1.5rem;line-height:1.2}
+.cell i{font-style:normal;font-size:.75rem;color:var(--muted)}
+.cell[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}.cell[aria-pressed="true"] i{color:inherit}
+.detail{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--surface);border:1.5px solid var(--line);border-radius:.9rem;padding:.6rem .9rem;margin-bottom:.4rem;display:flex;gap:.9rem;align-items:center;min-height:4.2rem}
+.detail .kana{font-size:2.4rem}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media (max-width:380px){.kana{font-size:5.2rem}}
+
+html,body{height:100%;margin:0;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column;max-width:34rem;margin:0 auto;padding:.4rem .75rem 0}
+.top{display:flex;align-items:center;gap:.6rem;min-height:2.6rem}
+.top h1{margin:0;font-size:1.1rem;flex:1}
+.top .info{margin:0}
+.gear{padding:.35rem .85rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;min-height:2.4rem}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;padding:.4rem 0 .5rem}
+.view>section{flex:1;min-height:0;display:flex;flex-direction:column}
+.scene{flex:1;min-height:0}
+.card{height:100%}
+.kana{font-size:clamp(3rem,17vh,6.5rem)}
+.rom{font-size:clamp(2rem,9vh,3.2rem)}
+.row{margin-top:.6rem}
+.count{margin-top:.4rem}
+.tabs{margin:0;padding:.4rem 0 .5rem}
+.box{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+.miss{max-height:28vh;overflow:auto}
+.cbar{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.4rem}
+.detail{position:static;min-height:3.6rem;margin-bottom:.4rem;padding:.4rem .8rem}
+.detail .kana{font-size:2rem}
+.chart{flex:1;min-height:0;display:grid;gap:.25rem}
+.cell{height:100%;min-height:0;padding:.1rem 0;justify-content:center;line-height:1.05}
+.cell b{font-size:clamp(1rem,3.6vh,1.5rem);line-height:1.05}
+.cell i{font-size:.65rem}
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + .8rem) 1rem calc(env(safe-area-inset-bottom,0px) + .8rem)}
+.sheet-in{max-width:34rem;margin:0 auto}
+.sheet h2{margin:.2rem 0 .8rem}
+.sheet .g{margin:0 0 .8rem}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:2.4rem;margin-top:.3rem}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><h1>Kana trainer</h1><span class="info" id="info"></span><button class="gear" id="gear" type="button">Settings</button></header>
+<div class="view">
+<section id="v-study">
+  <div class="scene"><button class="card" id="card" type="button" aria-label="Flip card">
+    <div class="face front"><div class="kana" id="f-k"></div><div class="sub">Tap to flip</div></div>
+    <div class="face rear"><div class="rom" id="b-r"></div><p class="mn" id="b-m"></p><div class="sub" id="b-s"></div></div>
+  </button></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="reshuffle" type="button">Shuffle</button><button class="btn primary" id="next" type="button">Next</button></div>
+</section>
+
+<section id="v-test" hidden>
+  <div class="box" id="t-setup">
+    <div class="chips" id="t-mode" style="justify-content:center;margin-bottom:.8rem"></div>
+    <label for="n">How many characters?</label>
+    <input type="number" id="n" min="1" max="200" value="10" inputmode="numeric">
+    <p class="sub" id="t-note"></p>
+    <button class="btn primary" id="start" type="button" style="width:100%;flex:none">Start test</button>
+    <button class="link" id="t-reset" type="button">Reset stats</button>
+  </div>
+  <div class="box" id="t-q" hidden>
+    <div class="sub" id="t-prog"></div>
+    <div class="kana" id="t-k"></div>
+    <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Romaji answer">
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button class="btn primary" id="chk" type="button" style="width:100%;flex:none">Check</button>
+  </div>
+  <div class="box" id="t-res" hidden>
+    <div class="score" id="r-score"></div><div class="sub" id="r-pct"></div>
+    <div class="miss" id="r-miss"></div>
+    <div class="row" style="width:100%"><button class="btn" id="retry" type="button">Retry missed</button><button class="btn primary" id="again" type="button">New test</button></div>
+  </div>
+</section>
+
+<section id="v-charts" hidden>
+  <div class="cbar"><div class="chips" id="c-alpha"></div><div class="chips" id="c-set"></div></div>
+  <div class="detail" id="detail"><span class="sub">Tap a character to see its mnemonic.</span></div>
+  <div class="chart" id="chart"></div>
+</section>
+</div>
+<nav class="tabs" id="tabs"></nav>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="sheet-in">
+  <h2>Settings</h2>
+  <div class="g"><p>Alphabet</p><div class="chips" id="s-alpha"></div></div>
+  <div class="g"><p>Order</p><div class="chips" id="s-order"></div></div>
+  <div class="g"><p>Characters</p><div class="chips" id="s-sets"></div></div>
+  <div class="g"><p>Or pick individual rows</p><div class="chips" id="s-rows"></div></div>
+  <button class="btn primary" id="done" type="button" style="width:100%">Done</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>Array.from({length:b-a},(_,i)=>a+i);
+const P=s=>s.split("|").map(r=>r.split(" "));
+const RO=P("a i u e o|ka ki ku ke ko|sa shi su se so|ta chi tsu te to|na ni nu ne no|ha hi fu he ho|ma mi mu me mo|ya - yu - yo|ra ri ru re ro|wa - - - wo|n|ga gi gu ge go|za ji zu ze zo|da ji zu de do|ba bi bu be bo|pa pi pu pe po|kya kyu kyo|sha shu sho|cha chu cho|nya nyu nyo|hya hyu hyo|mya myu myo|rya ryu ryo|gya gyu gyo|ja ju jo|bya byu byo|pya pyu pyo");
+const HI=P("あ い う え お|か き く け こ|さ し す せ そ|た ち つ て と|な に ぬ ね の|は ひ ふ へ ほ|ま み む め も|や - ゆ - よ|ら り る れ ろ|わ - - - を|ん|が ぎ ぐ げ ご|ざ じ ず ぜ ぞ|だ ぢ づ で ど|ば び ぶ べ ぼ|ぱ ぴ ぷ ぺ ぽ|きゃ きゅ きょ|しゃ しゅ しょ|ちゃ ちゅ ちょ|にゃ にゅ にょ|ひゃ ひゅ ひょ|みゃ みゅ みょ|りゃ りゅ りょ|ぎゃ ぎゅ ぎょ|じゃ じゅ じょ|びゃ びゅ びょ|ぴゃ ぴゅ ぴょ");
+const KA=P("ア イ ウ エ オ|カ キ ク ケ コ|サ シ ス セ ソ|タ チ ツ テ ト|ナ ニ ヌ ネ ノ|ハ ヒ フ ヘ ホ|マ ミ ム メ モ|ヤ - ユ - ヨ|ラ リ ル レ ロ|ワ - - - ヲ|ン|ガ ギ グ ゲ ゴ|ザ ジ ズ ゼ ゾ|ダ ヂ ヅ デ ド|バ ビ ブ ベ ボ|パ ピ プ ペ ポ|キャ キュ キョ|シャ シュ ショ|チャ チュ チョ|ニャ ニュ ニョ|ヒャ ヒュ ヒョ|ミャ ミュ ミョ|リャ リュ リョ|ギャ ギュ ギョ|ジャ ジュ ジョ|ビャ ビュ ビョ|ピャ ピュ ピョ");
+const ROWS=RO.map((r,i)=>r.map((x,j)=>x==="-"?null:{r:x,h:HI[i][j],k:KA[i][j]}));
+const SETS=[["basic","Basic",0,11],["dakuten","Dakuten",11,16],["combo","Combos",16,27]];
+const setOf=i=>i<11?"basic":i<16?"dakuten":"combo";
+
+const MH="Apple with a leaf, bitten: ah|Two eels side by side: ee|Tilted U, an ooh mouth|Exotic bird with a crest: eh|Golfer after the swing: oh|A kite in the sky: kah|A key with teeth: key|A cuckoo beak: koo|A keg with a tap: keh|Two koi fish, stacked: ko|A samurai swishing: sah|A fish hook: she|Sue swinging on a swing: soo|Someone saying Say!|A zig-zag sewing stitch: sew|Looks like t plus a: ta|Cheerleader pose: chee|A tsunami wave curling over|A table with one leg: tea|A toe with a thorn in it|A nun kneeling to pray: nah|A knee and two shin lines: knee|Noodles on chopsticks: noo|A cat curled up, tail out: neko|A No sign swirl|A laughing mouth: ha!|A smirk: hee hee|Mt. Fuji with clouds|A hill going up: hey|Santa saying ho ho ho|Mama with a topknot: mah|Looks like a 21: me|A cow saying moo, curly tail|An eye looking at me|Fish hook with worms: mo fish|A yak with horns|A fish swimming: you|A yo-yo on a string|A rabbit with long ears|Two reeds: ree|A loop in a route sign: roo|A reindeer: reh|A winding road: ro|A wagon wheel: wa|Same sound as お, marks the object|A lowercase n with a flick";
+const MK="An axe handle: ah|A leaning stick and a slash: ee|A baby saying woo, hat on top|A girder like an elevator shaft: eh|An oar with a hook: oh|A karate chop hand: kah|A key with two teeth|A cook hat: koo|A keg on a stand: keh|A corner: ko|Three strokes like a sail: sah|A winking face: she|Sue on a swing: soo|A cat sitting: say|A sewing needle and thread: so|A taco shell: tah|Cheerleader raised arm: chee|Tsunami waves tilted: tsu|A golf tee: teh|A totem pole: to|A cross: nah, no thanks|Knee-high two bars: knee|Noodles in chopsticks: noo|A net on a pole: neh|A single slash: no|A peaked roof: ha!|A heel: hee|A fuse bending down: foo|A hill, same as へ|A tree with ho ho lights|A mahjong tile: mah|Three fingers: mi is 3|A moo cow horn|A marked X: meh|A mop: moh|A yak horn: yah|A U-turn: yoo|Three rungs of a ladder: yo|A rat running: rah|Two reeds: ree|Kangaroo legs: roo|A razor check mark: reh|A road box: ro|ウ without the top mark: wa|Same sound as オ, marks the object|A tilted n with a dot";
+const MN={};
+{const mh=MH.split("|"),mk=MK.split("|");let n=0;ROWS.slice(0,11).forEach(r=>r.forEach(c=>{if(c){MN[c.h]=mh[n];MN[c.k]=mk[n];n++}}))}
+function mnem(c){
+  if(MN[c.k])return MN[c.k];
+  if(c.set==="dakuten"){const d=c.k.normalize("NFD");return d[0]+" plus "+(d[1]==="\u3099"?"two dots (゛)":"a small circle (゜)")+". "+(MN[d[0]]||"")}
+  const ch=Array.from(c.k);return ch[0]+" plus small "+ch[1]+". "+(MN[ch[0]]||"");
+}
+const ALT={si:"shi",ti:"chi",tu:"tsu",hu:"fu",zi:"ji",di:"ji",du:"zu",sya:"sha",syu:"shu",syo:"sho",tya:"cha",tyu:"chu",tyo:"cho",zya:"ja",zyu:"ju",zyo:"jo",dya:"ja",dyu:"ju",dyo:"jo"};
+
+const S={script:"hira",random:true,rows:new Set(range(0,11))};
+const pool=()=>{const out=[];[...S.rows].sort((a,b)=>a-b).forEach(i=>ROWS[i].forEach(c=>{if(!c)return;(S.script==="both"?["hira","kata"]:[S.script]).forEach(sc=>out.push({k:sc==="hira"?c.h:c.k,r:c.r,sc,set:setOf(i)}))}));return out};
+const scName=sc=>sc==="hira"?"Hiragana":"Katakana";
+
+function chip(label,on,fn,sm){const b=el("button","chip"+(sm?" sm":""),label);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+function renderSettings(){
+  const a=$("s-alpha");a.innerHTML="";
+  [["hira","Hiragana"],["kata","Katakana"],["both","Both"]].forEach(([v,t])=>a.append(chip(t,S.script===v,()=>{S.script=v;changed()})));
+  const o=$("s-order");o.innerHTML="";
+  [[true,"Random"],[false,"In order"]].forEach(([v,t])=>o.append(chip(t,S.random===v,()=>{S.random=v;changed()})));
+  const p=$("s-sets");p.innerHTML="";
+  SETS.forEach(([id,t,a0,b0])=>{const idx=range(a0,b0),all=idx.every(i=>S.rows.has(i));p.append(chip(t,all,()=>{idx.forEach(i=>all?S.rows.delete(i):S.rows.add(i));changed()}))});
+  const r=$("s-rows");r.innerHTML="";
+  ROWS.forEach((row,i)=>{const f=row.find(Boolean);r.append(chip(f.h+" "+f.r,S.rows.has(i),()=>{S.rows.has(i)?S.rows.delete(i):S.rows.add(i);changed()},true))});
+  const n=pool().length;
+  $("info").textContent=n?n+" cards":"No cards";
+}
+function changed(){renderSettings();buildDeck();resetTest()}
+
+/* Study */
+let deck=[],pos=0,flipped=false;
+function buildDeck(){deck=pool();if(S.random)shuffle(deck);pos=0;renderCard(true)}
+function renderCard(now){
+  const set=()=>{
+    const c=deck[pos];
+    $("prev").disabled=$("next").disabled=$("reshuffle").disabled=!c;
+    if(!c){$("f-k").textContent="";$("b-r").textContent="";$("b-m").textContent="";$("count").textContent="No cards selected";return}
+    $("f-k").textContent=c.k;$("b-r").textContent=c.r;$("b-m").textContent=mnem(c);$("b-s").textContent=scName(c.sc);
+    $("count").textContent=(pos+1)+" / "+deck.length;
+  };
+  if(flipped&&!now){flipped=false;$("card").classList.remove("flipped");setTimeout(set,180)}
+  else{flipped=false;$("card").classList.remove("flipped");set()}
+}
+$("card").onclick=()=>{if(!deck.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped)};
+$("next").onclick=()=>{if(pos+1>=deck.length){deck=pool();if(S.random)shuffle(deck);pos=0}else pos++;renderCard()};
+$("prev").onclick=()=>{pos=(pos-1+deck.length)%deck.length;renderCard()};
+$("reshuffle").onclick=()=>{shuffle(deck);pos=0;renderCard()};
+
+/* Stats */
+let ST={},TM="random",rc=false;
+try{ST=JSON.parse(localStorage.getItem("kana-stats")||"{}")}catch(e){}
+const saveST=()=>{try{localStorage.setItem("kana-stats",JSON.stringify(ST))}catch(e){}};
+const BYK={};
+ROWS.forEach((row,i)=>row.forEach(c=>{if(!c)return;BYK[c.h]={k:c.h,r:c.r,sc:"hira",set:setOf(i)};BYK[c.k]={k:c.k,r:c.r,sc:"kata",set:setOf(i)}}));
+function record(k,ok){const h=ST[k]||(ST[k]=[]);h.push(ok?1:0);if(h.length>10)h.shift();saveST()}
+function weakCards(){
+  return Object.entries(ST).map(([k,h])=>({k,m:h.filter(x=>!x).length,n:h.length}))
+    .filter(x=>x.m>0&&BYK[x.k]&&(S.script==="both"||BYK[x.k].sc===S.script))
+    .sort((a,b)=>b.m/(b.n+1)-a.m/(a.n+1)||b.m-a.m).map(x=>BYK[x.k]);
+}
+function renderSetup(){
+  const m=$("t-mode");m.innerHTML="";
+  [["random","Random"],["weak","My weakest"]].forEach(([v,t])=>m.append(chip(t,TM===v,()=>{TM=v;renderSetup()})));
+  let note,ok;
+  if(TM==="weak"){
+    const w=weakCards();ok=w.length>0;
+    note=ok?w.length+" weak spots in "+(S.script==="both"?"both alphabets":scName(S.script))+" (all rows). Worst: "+w.slice(0,8).map(c=>c.k).join(" "):"No weak spots yet for this alphabet. Take a few random tests first.";
+  }else{ok=pool().length>0;note="Drawn at random from your settings. Type the romaji for each one."}
+  $("t-note").textContent=note;$("start").disabled=!ok;$("t-reset").hidden=!Object.keys(ST).length;
+}
+$("t-reset").onclick=()=>{
+  const b=$("t-reset");
+  if(!rc){rc=true;b.textContent="Tap again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset stats"},3000);return}
+  ST={};saveST();rc=false;b.textContent="Reset stats";renderSetup();
+};
+
+/* Test */
+let T={seq:[],i:0,score:0,missed:[],checked:false};
+function tview(v){["setup","q","res"].forEach(x=>$("t-"+x).hidden=x!==v)}
+function resetTest(){tview("setup");renderSetup()}
+function startTest(seq){T={seq,i:0,score:0,missed:[],checked:false};tview("q");renderQ()}
+$("start").onclick=()=>{
+  const n=Math.max(1,Math.min(200,parseInt($("n").value)||10));
+  const p=TM==="weak"?weakCards().slice(0,n):pool();if(!p.length)return;
+  let seq=[];while(seq.length<n)seq.push(...shuffle(p.slice()));
+  startTest(seq.slice(0,n));
+};
+function renderQ(){
+  const c=T.seq[T.i];
+  $("t-prog").textContent=(T.i+1)+" / "+T.seq.length+" · "+scName(c.sc);
+  $("t-k").textContent=c.k;$("ans").value="";$("ans").disabled=false;
+  $("fb").textContent="";$("fb").className="fb";$("chk").textContent="Check";$("ans").focus();
+}
+function check(){
+  const c=T.seq[T.i];
+  if(!T.checked){
+    const a=$("ans").value.trim().toLowerCase();
+    const ok=a===c.r||ALT[a]===c.r||(c.r==="wo"&&a==="o");
+    T.checked=true;record(c.k,ok);if(ok)T.score++;else T.missed.push(c);
+    $("fb").textContent=ok?"Correct":"Not quite: "+c.r;$("fb").className="fb "+(ok?"ok":"no");
+    $("ans").disabled=true;$("chk").textContent=T.i+1<T.seq.length?"Next":"See results";$("chk").focus();
+  }else{
+    T.i++;T.checked=false;T.i<T.seq.length?renderQ():renderRes();
+  }
+}
+$("chk").onclick=check;
+$("ans").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
+function renderRes(){
+  tview("res");
+  $("r-score").textContent=T.score+" / "+T.seq.length;
+  $("r-pct").textContent=Math.round(T.score/T.seq.length*100)+"% correct";
+  const m=$("r-miss");m.innerHTML="";
+  T.missed.forEach(c=>m.append(el("span",null,c.k+" = "+c.r)));
+  $("retry").hidden=!T.missed.length;
+}
+$("retry").onclick=()=>startTest(shuffle(T.missed.slice()));
+$("again").onclick=resetTest;
+
+/* Charts */
+let CS="hira",CSet="basic";
+function renderChart(){
+  const ca=$("c-alpha");ca.innerHTML="";
+  [["hira","Hiragana"],["kata","Katakana"]].forEach(([v,t])=>ca.append(chip(t,CS===v,()=>{CS=v;renderChart()},true)));
+  const cs=$("c-set");cs.innerHTML="";
+  SETS.forEach(([id,t])=>cs.append(chip(t,CSet===id,()=>{CSet=id;renderChart()},true)));
+  const [,,a0,b0]=SETS.find(x=>x[0]===CSet);
+  const cols=CSet==="combo"?3:5,box=$("chart");box.innerHTML="";
+  box.style.gridTemplateColumns="repeat("+cols+",1fr)";
+  box.style.gridTemplateRows="repeat("+(b0-a0)+",1fr)";
+  for(let i=a0;i<b0;i++)for(let j=0;j<cols;j++){
+    const c=ROWS[i][j];
+    if(!c){box.append(el("div"));continue}
+    const k=CS==="hira"?c.h:c.k,b=el("button","cell");b.type="button";
+    b.append(el("b",null,k),el("i",null,c.r));
+    b.onclick=()=>{box.querySelectorAll(".cell").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");showDetail({k,r:c.r,set:CSet})};
+    box.append(b);
+  }
+}
+function showDetail(c){
+  const d=$("detail");d.innerHTML="";
+  const t=el("div");t.append(el("b",null,c.r),el("div","sub",mnem(c)));
+  d.append(el("div","kana",c.k),t);
+}
+
+/* Tabs */
+function show(v){
+  ["study","test","charts"].forEach(x=>$("v-"+x).hidden=x!==v);
+  $("gear").hidden=v==="charts";
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  if(v==="charts")renderChart();
+}
+[["study","Study"],["test","Test"],["charts","Charts"]].forEach(([v,t])=>{const b=el("button","tab",t);b.type="button";b.dataset.v=v;b.onclick=()=>show(v);$("tabs").append(b)});
+$("gear").onclick=()=>{$("sheet").hidden=false};
+$("done").onclick=()=>{$("sheet").hidden=true};
+renderSettings();buildDeck();resetTest();show("study");
+</script>
+</body>
+</html>
