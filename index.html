@@ -409,7 +409,7 @@ function renderSettings(){
   const p=$("s-sets");p.innerHTML="";
   SETS.forEach(([id,t,a0,b0])=>{const idx=range(a0,b0),all=idx.every(i=>S.rows.has(i));p.append(chip(t,all,()=>{idx.forEach(i=>all?S.rows.delete(i):S.rows.add(i));changed()}))});
   const r=$("s-rows");r.innerHTML="";
-  ROWS.forEach((row,i)=>{const f=row.find(Boolean);r.append(chip(f.h+" "+f.r,S.rows.has(i),()=>{S.rows.has(i)?S.rows.delete(i):S.rows.add(i);changed()},true))});
+  ROWS.forEach((row,i)=>{const f=row.find(Boolean);r.append(chip((S.script==="kata"?f.k:S.script==="both"?f.h+f.k:f.h)+" "+f.r,S.rows.has(i),()=>{S.rows.has(i)?S.rows.delete(i):S.rows.add(i);changed()},true))});
   const n=pool().length;
   $("k-cnt").textContent=n?n+" cards in play":"No cards";
 }
